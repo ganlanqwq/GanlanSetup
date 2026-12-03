@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-preset="green">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Setup</title>
+<!-- GanlanSetup default UI. Self-contained: system fonts only, no network.
+     Colors are CSS variables in setup.css; init.ui.theme picks mode / preset / overrides.
+     Protocol with the stub: docs/format.md, section 5. -->
+<link rel="stylesheet" href="setup.css">
+</head>
+<body class="setup">
+<div class="setup-shell">
+
+<!-- Title bar (the window has no system title bar; this strip drags the window) -->
+<header class="setup-titlebar">
+  <div class="setup-brand">
+    <span class="setup-brand-name" id="brand-name"></span>
+    <span class="setup-brand-sub" id="brand-sub"></span>
+  </div>
+  <div class="setup-titlebar-tools">
+    <button type="button" class="setup-win-btn" data-action="minimize" tabindex="-1">&#xE921;</button>
+    <button type="button" class="setup-win-btn close" data-action="close" tabindex="-1">&#xE8BB;</button>
+  </div>
+</header>
+
+<main class="setup-main" id="setup-main">
+
+<!-- 1. Welcome -->
+<div class="app-page setup-fill" data-step="welcome" hidden>
+  <section class="setup-head setup-head-row">
+    <img class="setup-app-icon" id="welcome-icon" alt="" hidden>
+    <div class="setup-head-text">
+      <h1 class="setup-title" id="welcome-title"></h1>
+      <p class="setup-sub" id="welcome-sub"></p>
+    </div>
+  </section>
+  <section class="setup-body">
+    <p class="setup-text" id="welcome-text"></p>
+  </section>
+  <section class="setup-hero-section" id="welcome-hero-section" hidden>
+    <img class="setup-hero" id="welcome-hero" alt="">
+  </section>
+  <section class="setup-body">
+    <div class="setup-notes" id="welcome-notes"></div>
+  </section>
+</div>
+
+<!-- 2. License (skipped when ui.license is false) -->
+<div class="app-page setup-fill" data-step="license" hidden>
+  <section class="setup-head">
+    <h1 class="setup-title" data-i18n="license.title"></h1>
+    <p class="setup-sub" data-i18n="license.hint"></p>
+  </section>
+  <section class="setup-body setup-grow">
+    <pre class="setup-license" id="license-text"></pre>
+    <label class="setup-switch-row">
+      <span class="switch"><input type="checkbox" id="license-agree"><span class="switch-track"></span></span>
+      <span class="setup-switch-text" data-i18n="license.agree"></span>
+    </label>
+  </section>
+</div>
+
+<!-- 3. Location -->
+<div class="app-page" data-step="location" hidden>
+  <section class="setup-head">
+    <h1 class="setup-title" data-i18n="location.title"></h1>
+    <p class="setup-sub" id="location-hint"></p>
+  </section>
+  <section class="setup-body">
+    <div class="setup-dir-row">
+      <input type="text" class="input" id="install-dir" autocomplete="off" spellcheck="false">
+      <button type="button" class="btn" id="browse-btn" data-i18n="location.browse"></button>
+    </div>
+    <div class="setup-dir-info" id="dir-info"></div>
+  </section>
+  <section class="setup-body setup-options" id="shortcut-options">
+    <label class="setup-switch-row" id="desktop-row">
+      <span class="switch"><input type="checkbox" id="opt-desktop" checked><span class="switch-track"></span></span>
+      <span class="setup-switch-text" data-i18n="shortcuts.desktop"></span>
+    </label>
+    <label class="setup-switch-row" id="startmenu-row">
+      <span class="switch"><input type="checkbox" id="opt-startmenu" checked><span class="switch-track"></span></span>
+      <span class="setup-switch-text" data-i18n="shortcuts.startMenu"></span>
+    </label>
+  </section>
+</div>
+
+<!-- 4. Install / uninstall: animation slot, progress, log -->
+<div class="app-page setup-fill" data-step="install" hidden>
+  <section class="setup-anim-section" id="anim-section">
+    <!-- Filled by setup.js from init.ui.animation / ui.uninstallAnimation (img or video),
+         or the app icon with a gentle float when no animation is configured.
+         Custom animations can listen to setup:start, setup:progress {percent, phase},
+         setup:done and setup:error {error} on this element. -->
+    <div id="install-animation" class="setup-animation"></div>
+  </section>
+  <section class="setup-progress-section">
+    <div class="setup-error" id="install-error" hidden></div>
+    <div class="setup-progress-row">
+      <span class="setup-progress-status" id="progress-status"></span>
+      <span class="setup-progress-percent" id="progress-percent">0%</span>
+    </div>
+    <div class="setup-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="progress-bar"><div class="setup-progress-fill" id="progress-fill"></div></div>
+  </section>
+  <section class="setup-log-section">
+    <div class="setup-log-head">
+      <span id="log-title"></span>
+      <span id="log-count"></span>
+    </div>
+    <pre id="logs-viewer" class="setup-log"></pre>
+  </section>
+</div>
+
+<!-- 5. Finish -->
+<div class="app-page" data-step="finish" hidden>
+  <section class="setup-done">
+    <span class="setup-done-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+    <h1 class="setup-title" id="done-title"></h1>
+    <p class="setup-done-text" id="done-text"></p>
+    <div class="setup-done-links">
+      <button type="button" class="setup-link" id="open-folder-btn" data-i18n="done.openFolder"></button>
+      <button type="button" class="setup-link" id="open-log-btn" data-i18n="done.openLog"></button>
+    </div>
+  </section>
+  <section class="setup-body setup-done-options" id="launch-row">
+    <label class="setup-switch-row">
+      <span class="switch"><input type="checkbox" id="opt-launch" checked><span class="switch-track"></span></span>
+      <span class="setup-switch-text" id="launch-text"></span>
+    </label>
+  </section>
+</div>
+
+<!-- Uninstall 1. Confirm -->
+<div class="app-page" data-step="confirm" hidden>
+  <section class="setup-head setup-head-row">
+    <img class="setup-app-icon" id="confirm-icon" alt="" hidden>
+    <div class="setup-head-text">
+      <h1 class="setup-title" id="confirm-title"></h1>
+      <p class="setup-sub" id="confirm-hint"></p>
+    </div>
+  </section>
+  <section class="setup-body">
+    <div class="setup-path" id="uninstall-dir"></div>
+    <div class="setup-notes" id="confirm-notes"></div>
+  </section>
+  <section class="setup-body setup-options">
+    <label class="setup-switch-row setup-switch-row-tall">
+      <span class="switch"><input type="checkbox" id="opt-remove-data"><span class="switch-track"></span></span>
+      <span class="setup-switch-text">
+        <span data-i18n="confirm.removeData"></span>
+        <small class="setup-switch-hint" id="remove-data-hint"></small>
+      </span>
+    </label>
+  </section>
+</div>
+
+</main>
+
+<footer class="setup-footer">
+  <div class="setup-steps" id="steps" aria-label="Steps"></div>
+  <span class="setup-footer-note" id="footer-note"></span>
+  <div class="setup-footer-buttons">
+    <button type="button" class="btn" id="back-btn"></button>
+    <button type="button" class="btn btn-primary" id="next-btn"></button>
+  </div>
+</footer>
+</div>
+
+<!-- Asked before the window closes -->
+<div class="setup-modal" id="confirm-close" hidden>
+  <div class="setup-modal-card" role="dialog" aria-modal="true" aria-labelledby="confirm-close-title">
+    <div class="setup-modal-title" id="confirm-close-title"></div>
+    <p class="setup-modal-text" id="confirm-close-text"></p>
+    <div class="setup-modal-buttons">
+      <button type="button" class="btn" id="confirm-close-quit" data-i18n="close.quit"></button>
+      <button type="button" class="btn btn-primary" id="confirm-close-stay" data-i18n="close.stay"></button>
+    </div>
+  </div>
+</div>
+
+<script src="setup.js"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+build/
+dist/
+preview/
+/备份/
+.pytest_cache/
+ganlansetup/stub/src/bin/
+ganlansetup/stub/src/obj/
+examples/*/dist/
+examples/*/preview/
+*.tmp

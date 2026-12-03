@@ -1,0 +1,54 @@
+{
+  "$schema": "https://raw.githubusercontent.com/ganlanqwq/GanlanSetup/main/ganlansetup/schema/setup.schema.json",
+  "app": {
+    "id": "GanlanTranslate",
+    "name": { "default": "甘岚翻译", "zh-CN": "甘岚翻译", "en": "Ganlan Translate", "ja": "甘嵐翻訳", "ko": "간란 번역" },
+    "version": { "file": "../ui/app.py", "regex": "^APP_VERSION\\s*=\\s*['\"]([^'\"]+)['\"]" },
+    "publisher": "甘岚",
+    "homepage": "https://github.com/ganlanqwq/GanlanTranslate",
+    "exe": "GanlanTranslate.exe"
+  },
+  "source": "../build_installer/dist/GanlanTranslate",
+  "output": "../build_installer/GanlanTranslate-Setup-{version}.exe",
+  "install": {
+    "scope": "machine",
+    "registryView": "32",
+    "dirName": "Ganlan Translate",
+    "grantUsersWrite": true,
+    "createFolders": ["plugins"]
+  },
+  "shortcuts": {
+    "name": "甘岚翻译",
+    "startMenuFolder": "Ganlan Translate",
+    "uninstallShortcut": true
+  },
+  "userData": [
+    { "path": "presets.json", "label": { "zh-CN": "预设", "en": "presets", "ja": "プリセット", "ko": "프리셋" } },
+    { "path": "plugins", "label": { "zh-CN": "插件", "en": "plugins", "ja": "プラグイン", "ko": "플러그인" } },
+    { "path": "hot_words_private", "label": { "zh-CN": "自定义热词", "en": "custom hot words", "ja": "ホットワード", "ko": "핫워드" } },
+    { "path": "terminology_private", "label": { "zh-CN": "自定义术语", "en": "custom terms", "ja": "用語", "ko": "용어" } },
+    { "path": "models", "label": { "zh-CN": "下载的模型", "en": "downloaded models", "ja": "モデル", "ko": "모델" } },
+    { "path": "local_asr_models", "label": { "zh-CN": "本地识别模型", "en": "local ASR models", "ja": "ローカル認識モデル", "ko": "로컬 인식 모델" } },
+    { "path": "vr_overlay/settings.json", "label": { "zh-CN": "VR 设置", "en": "VR settings", "ja": "VR 設定", "ko": "VR 설정" } },
+    { "path": "personalization.json", "label": { "zh-CN": "个性化", "en": "personalization", "ja": "カスタマイズ", "ko": "개인 설정" } },
+    { "path": "personalization", "label": { "zh-CN": "个性化图片", "en": "personalization images", "ja": "カスタマイズ画像", "ko": "개인 설정 이미지" } }
+  ],
+  "generated": ["vr_overlay/ganlan_vr.vrmanifest", "vr_overlay/overlay.log"],
+  "close": {
+    "quitUrl": "http://127.0.0.1:5001/api/quit",
+    "waitSeconds": 10,
+    "kill": true
+  },
+  "ui": {
+    "license": "../LICENSE.txt",
+    "animation": "ui/animation/install.gif",
+    "uninstallAnimation": "ui/animation/uninstall.gif",
+    "theme": { "mode": "light", "preset": "green" },
+    "text": {
+      "zh-CN": { "welcome.text": "欢迎使用 甘岚翻译，感谢您的支持！" },
+      "en": { "welcome.text": "Welcome to Ganlan Translate, and thank you for your support!" },
+      "ja": { "welcome.text": "甘嵐翻訳へようこそ。ご支援ありがとうございます！" },
+      "ko": { "welcome.text": "간란 번역에 오신 것을 환영합니다. 응원해 주셔서 감사합니다!" }
+    }
+  }
+}

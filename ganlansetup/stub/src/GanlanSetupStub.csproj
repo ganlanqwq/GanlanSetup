@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    GanlanSetup stub: the generic installer / uninstaller (web UI in WebView2 + install engine).
+    It knows nothing about any app: `ganlan-setup build` appends the APP section (setup.json, strings.json, ui/)
+    and the PAYLOAD section. Running the bare stub exits with code 6.
+    Target: .NET Framework 4.7.1 (ships with Windows 10 1709+ and Windows 11).
+    Build:  dotnet build GanlanSetupStub.csproj -c Release -o OUTPUT_FOLDER
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net471</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <PlatformTarget>x64</PlatformTarget>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>GanlanSetupStub</AssemblyName>
+    <RootNamespace>GanlanSetup</RootNamespace>
+    <StartupObject>GanlanSetup.Program</StartupObject>
+    <ApplicationIcon>..\stub.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- uses the reference assemblies installed on the machine; set to true to fetch them from NuGet instead -->
+    <AutomaticallyUseReferenceAssemblyPackages>false</AutomaticallyUseReferenceAssemblyPackages>
+    <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
+    <DebugType>none</DebugType>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <Product>GanlanSetup</Product>
+    <Company>GanlanSetup</Company>
+    <AssemblyTitle>GanlanSetup installer stub</AssemblyTitle>
+    <Copyright>Copyright (c) Ganlan. MIT License.</Copyright>
+    <Version>0.1.0</Version>
+    <!-- "ganlan-setup stub (rebuild)" keeps obj/ outside the package; never compile a stray in-tree obj/ or bin/ -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);obj/**;bin/**</DefaultItemExcludes>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4258.31" GeneratePathProperty="true" />
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="System.Web.Extensions" />
+  </ItemGroup>
+
+  <!-- one exe: the WebView2 DLLs are resources, extracted to %TEMP% at run time; English strings as a last-resort fallback -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\i18n\en.shell.json" LogicalName="en.shell.json" />
+    <EmbeddedResource Include="$(PkgMicrosoft_Web_WebView2)\lib\net462\Microsoft.Web.WebView2.Core.dll" LogicalName="Microsoft.Web.WebView2.Core.dll" />
+    <EmbeddedResource Include="$(PkgMicrosoft_Web_WebView2)\lib\net462\Microsoft.Web.WebView2.Wpf.dll" LogicalName="Microsoft.Web.WebView2.Wpf.dll" />
+    <EmbeddedResource Include="$(PkgMicrosoft_Web_WebView2)\runtimes\win-x64\native\WebView2Loader.dll" LogicalName="WebView2Loader.dll" />
+  </ItemGroup>
+</Project>

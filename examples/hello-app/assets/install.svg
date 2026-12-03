@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 150" width="200" height="150">
+  <style>
+    .body { fill: rgba(42, 157, 120, 0.14); stroke: #2a9d78; stroke-width: 4; stroke-linejoin: round; }
+    .flap { fill: none; stroke: #2a9d78; stroke-width: 4; stroke-linecap: round; }
+    .l { transform-origin: 60px 80px; animation: fl 2.4s ease-in-out infinite; }
+    .r { transform-origin: 140px 80px; animation: fr 2.4s ease-in-out infinite; }
+    .item { animation: drop 2.4s cubic-bezier(.45, 0, .55, 1) infinite; opacity: 0; }
+    .b { animation-delay: .8s; }
+    .c { animation-delay: 1.6s; }
+    @keyframes fl { 0%, 100% { transform: rotate(-32deg) } 50% { transform: rotate(-20deg) } }
+    @keyframes fr { 0%, 100% { transform: rotate(32deg) } 50% { transform: rotate(20deg) } }
+    @keyframes drop { 0% { transform: translateY(0); opacity: 0 } 20% { opacity: 1 } 70% { transform: translateY(78px); opacity: 1 } 71%, 100% { transform: translateY(78px); opacity: 0 } }
+  </style>
+  <rect class="item" x="89" y="8" width="22" height="22" rx="6" fill="#2a9d78"/>
+  <rect class="item b" x="89" y="8" width="22" height="22" rx="6" fill="#6cc4a4"/>
+  <rect class="item c" x="89" y="8" width="22" height="22" rx="6" fill="#a8dcc8"/>
+  <path class="body" d="M60 80 H140 L133 130 Q132 138 124 138 H76 Q68 138 67 130 Z"/>
+  <path class="flap l" d="M60 80 H26"/>
+  <path class="flap r" d="M140 80 H174"/>
+</svg>

@@ -1,0 +1,32 @@
+{
+  "$schema": "https://raw.githubusercontent.com/ganlanqwq/GanlanSetup/main/ganlansetup/schema/setup.schema.json",
+  "app": {
+    "id": "HelloApp",
+    "name": { "en": "Hello App", "zh-CN": "你好应用", "ja": "ハローアプリ", "ko": "헬로 앱" },
+    "version": { "fromExe": true },
+    "publisher": "Example Inc.",
+    "homepage": "https://example.com/hello-app",
+    "exe": "HelloApp.exe"
+  },
+  "source": "app",
+  "output": "dist/{id}-Setup-{version}.exe",
+  "install": {
+    "scope": "user",
+    "createFolders": ["plugins"]
+  },
+  "shortcuts": {
+    "desktop": true,
+    "startMenu": true
+  },
+  "userData": [
+    { "path": "settings.json", "label": { "en": "settings", "zh-CN": "设置", "ja": "設定", "ko": "설정" } },
+    { "path": "plugins", "label": { "en": "plugins", "zh-CN": "插件", "ja": "プラグイン", "ko": "플러그인" } }
+  ],
+  "ui": {
+    "icon": "assets/icon.png",
+    "exeIcon": "assets/icon.ico",
+    "animation": "assets/install.svg",
+    "license": "LICENSE.txt",
+    "theme": { "mode": "light", "preset": "green" }
+  }
+}

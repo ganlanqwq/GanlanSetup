@@ -1,0 +1,175 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/ganlanqwq/GanlanSetup/main/ganlansetup/schema/setup.schema.json",
+  "title": "GanlanSetup setup.json",
+  "description": "Describes one Windows installer. Relative paths are relative to this file. Only app and source are required.",
+  "type": "object",
+  "required": ["app", "source"],
+  "additionalProperties": false,
+  "$defs": {
+    "relPath": { "type": "string", "minLength": 1, "description": "Path relative to the install folder (no .., no drive)." },
+    "localized": {
+      "description": "A string, or an object of language code → string.",
+      "oneOf": [
+        { "type": "string", "minLength": 1 },
+        { "type": "object", "additionalProperties": { "type": "string", "minLength": 1 }, "minProperties": 1 }
+      ]
+    },
+    "hook": {
+      "oneOf": [
+        { "type": "string", "description": "Shorthand for {\"run\": \"...\"}." },
+        {
+          "type": "object",
+          "required": ["run"],
+          "additionalProperties": false,
+          "properties": {
+            "run": { "type": "string", "description": "Program to run: relative to the install folder, or absolute. May use {installDir} {version} {previousVersion}." },
+            "args": { "type": "string", "default": "", "description": "Arguments (same placeholders)." },
+            "wait": { "type": "boolean", "default": true },
+            "timeoutSeconds": { "type": "integer", "minimum": 1, "maximum": 3600, "default": 60 },
+            "required": { "type": "boolean", "default": false, "description": "true: a failing hook (non-zero exit / timeout) fails the whole install or uninstall." },
+            "inSandbox": { "type": "boolean", "default": false, "description": "Also run while testing in the sandbox." }
+          }
+        },
+        { "type": "null" }
+      ]
+    }
+  },
+  "properties": {
+    "$schema": { "type": "string" },
+    "app": {
+      "type": "object",
+      "required": ["id", "name", "version", "exe"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$", "description": "Registry key name (Software\\<id>, Uninstall\\<id>). Never change it after the first release, or upgrades will not find the old install." },
+        "name": { "$ref": "#/$defs/localized", "description": "Display name. Localized names are used in the UI; the \"default\" key (or else the defaultLanguage name) is used for Apps & features and shortcuts." },
+        "version": {
+          "description": "\"1.2.3\", or read it: {\"fromExe\": true} (FileVersion of app.exe) or {\"file\": \"src/version.py\", \"regex\": \"VERSION = '([^']+)'\"} (first capture group).",
+          "oneOf": [
+            { "type": "string", "minLength": 1 },
+            { "type": "object", "required": ["fromExe"], "properties": { "fromExe": { "const": true } }, "additionalProperties": false },
+            { "type": "object", "required": ["file"], "properties": { "file": { "type": "string" }, "regex": { "type": "string" } }, "additionalProperties": false }
+          ]
+        },
+        "publisher": { "type": "string", "default": "" },
+        "homepage": { "type": "string", "default": "", "description": "Shown in Apps & features." },
+        "exe": { "type": "string", "description": "Main program, relative to source. Shortcuts point at it; it is launched from the finish page." }
+      }
+    },
+    "source": { "type": "string", "description": "Folder whose whole content is installed (e.g. your PyInstaller / electron-builder / dotnet publish output)." },
+    "output": { "type": "string", "default": "dist/{id}-Setup-{version}.exe", "description": "Where to write the installer. {id} and {version} are replaced." },
+    "install": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "scope": { "enum": ["user", "machine"], "default": "user", "description": "user: per-user install, HKCU, no admin prompt. machine: Program Files, HKLM, asks for admin." },
+        "defaultDir": { "type": "string", "description": "Default install folder. Default: {LocalAppData}\\Programs\\<dirName> (user) or {ProgramFiles}\\<dirName> (machine; {ProgramFilesX86} with registryView 32). Placeholders: {ProgramFiles} {ProgramFilesX86} {LocalAppData} {AppData} {UserProfile}." },
+        "dirName": { "type": "string", "description": "Folder name used in defaultDir and appended when the user browses to a non-empty folder. Default: app name." },
+        "registryView": { "enum": ["64", "32"], "default": "64", "description": "HKLM view for machine installs. Use 32 to take over an install made by a 32-bit NSIS installer." },
+        "allowChangeDir": { "type": "boolean", "default": true },
+        "grantUsersWrite": { "type": "boolean", "default": false, "description": "machine scope: give the Users group modify rights on the install folder (for apps that write next to their exe)." },
+        "createFolders": { "type": "array", "items": { "$ref": "#/$defs/relPath" }, "default": [], "description": "Empty folders to create after installing." }
+      }
+    },
+    "shortcuts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "desktop": { "type": "boolean", "default": true, "description": "Default state of the desktop-shortcut switch (and what /S does)." },
+        "startMenu": { "type": "boolean", "default": true },
+        "offerDesktop": { "type": "boolean", "default": true, "description": "false: no switch, never create a desktop shortcut." },
+        "offerStartMenu": { "type": "boolean", "default": true },
+        "name": { "type": "string", "description": "Shortcut name. Default: app name." },
+        "startMenuFolder": { "type": "string", "default": "", "description": "\"\" puts the shortcut directly in the Start menu (recommended on Windows 11)." },
+        "uninstallShortcut": { "type": "boolean", "default": true, "description": "Add an Uninstall shortcut inside startMenuFolder (only when the folder is set)." },
+        "allUsers": { "type": "boolean", "default": false, "description": "machine scope: shortcuts for all users." },
+        "args": { "type": "string", "default": "" }
+      }
+    },
+    "userData": {
+      "type": "array",
+      "default": [],
+      "description": "Files/folders in the install folder that belong to the user: never overwritten on upgrade, kept on uninstall unless the user ticks 'also delete my data'.",
+      "items": {
+        "oneOf": [
+          { "$ref": "#/$defs/relPath" },
+          {
+            "type": "object",
+            "required": ["path"],
+            "additionalProperties": false,
+            "properties": { "path": { "$ref": "#/$defs/relPath" }, "label": { "$ref": "#/$defs/localized", "description": "How the uninstall page names it." } }
+          }
+        ]
+      }
+    },
+    "generated": { "type": "array", "items": { "$ref": "#/$defs/relPath" }, "default": [], "description": "Files the app creates at runtime that are NOT user data (caches, logs): removed on uninstall." },
+    "close": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "How a running copy of the app is closed before installing or uninstalling. Only processes whose exe is inside the install folder are touched.",
+      "properties": {
+        "quitUrl": { "type": "string", "default": "", "description": "HTTP POST {} here first to ask the app to quit gracefully (e.g. http://127.0.0.1:5001/api/quit)." },
+        "quitCommand": { "type": "string", "default": "", "description": "Or run this to ask it to quit (relative to the install folder, or absolute)." },
+        "quitArgs": { "type": "string", "default": "" },
+        "waitSeconds": { "type": "integer", "minimum": 0, "maximum": 300, "default": 10 },
+        "kill": { "type": "boolean", "default": true, "description": "Then force-close whatever is still running from the install folder." }
+      }
+    },
+    "hooks": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "afterInstall": { "$ref": "#/$defs/hook", "description": "Runs after files, registry and shortcuts are in place." },
+        "beforeUninstall": { "$ref": "#/$defs/hook", "description": "Runs after the app is closed, before files are removed." }
+      }
+    },
+    "finish": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "launch": { "type": "boolean", "default": true, "description": "Show the 'launch now' switch on the finish page." },
+        "launchArgs": { "type": "string", "default": "" }
+      }
+    },
+    "ui": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "window": {
+          "type": "object",
+          "properties": {
+            "width": { "type": "integer", "minimum": 480, "maximum": 1600, "default": 760 },
+            "height": { "type": "integer", "minimum": 360, "maximum": 1200, "default": 540 }
+          }
+        },
+        "languages": { "type": "array", "items": { "type": "string" }, "default": ["en", "zh-CN", "ja", "ko"], "description": "Languages shipped in the installer. The Windows display language picks one; otherwise defaultLanguage." },
+        "defaultLanguage": { "type": "string", "default": "en" },
+        "license": { "type": ["string", "null"], "description": "License text file. When set, a license page must be accepted." },
+        "theme": {
+          "description": "Colors. A preset name, a mode, or an object.",
+          "oneOf": [
+            { "enum": ["green", "blue", "violet", "rose", "amber", "slate", "light", "dark", "auto"] },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "mode": { "enum": ["light", "dark", "auto"], "default": "light", "description": "auto follows the Windows app theme." },
+                "preset": { "enum": ["green", "blue", "violet", "rose", "amber", "slate"], "default": "green" },
+                "colors": { "type": "object", "additionalProperties": { "type": "string" }, "description": "Override any CSS color variable, e.g. {\"accent\": \"#0F766E\", \"bg\": \"#FFFFFF\"}." }
+              }
+            }
+          ]
+        },
+        "icon": { "type": ["string", "null"], "description": "App icon shown in the UI (png/svg/webp/ico…). Also used as the installer's exe icon when it is .ico/.png and exeIcon is not set." },
+        "exeIcon": { "type": ["string", "null"], "description": "Icon of Setup.exe and Uninstall.exe (.ico, or .png converted with Pillow)." },
+        "hero": { "type": ["string", "null"], "description": "Picture under the welcome text." },
+        "animation": { "type": ["string", "null"], "description": "Shown while installing: gif/apng/webp/svg/png/jpg or mp4/webm (loops, muted)." },
+        "uninstallAnimation": { "type": ["string", "null"], "description": "Shown while uninstalling (default: animation)." },
+        "text": { "type": "object", "additionalProperties": { "type": "object", "additionalProperties": { "type": "string" } }, "description": "Override UI strings per language: {\"en\": {\"welcome.text\": \"...\"}}. Keys: see ganlansetup/i18n/en.*.json." },
+        "custom": { "type": ["string", "null"], "description": "Folder laid over the built-in UI (same file names replace setup.html / setup.css / setup.js / anything)." },
+        "css": { "type": ["string", "null"], "description": "Extra CSS appended to the built-in setup.css." }
+      }
+    }
+  }
+}
